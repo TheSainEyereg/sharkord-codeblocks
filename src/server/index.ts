@@ -1,7 +1,7 @@
 export function onLoad(ctx: {
-  ui: { enable(): void };
-  logger: { log(message: string): void };
+	ui: { enable(): void };
+	logger: { log(message: string): void };
 }) {
-  ctx.ui.enable();
-  ctx.logger.log("Code Blocks plugin loaded");
+	ctx.ui.enable();
+	ctx.logger.log("Code Blocks plugin loaded");
 }

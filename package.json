@@ -7,13 +7,29 @@
   "scripts": {
     "setup": "bun scripts/setup.ts",
     "check": "tsc --noEmit",
+    "lint": "eslint .",
     "test": "bun test src",
     "build": "bun .repos/plugin-builder/src/cli.ts build",
     "dev": "bun .repos/plugin-builder/src/cli.ts dev"
   },
   "devDependencies": {
+    "@eslint-react/eslint-plugin": "5.30.0",
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "5.10.0",
     "@types/bun": "1.4.5",
+    "@types/jsdom": "27.0.0",
     "@types/react": "19.3.0",
-    "typescript": "5.9.3"
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jsdom": "27.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "dependencies": {
+    "highlight.js": "11.11.1",
+    "lowlight": "3.3.0"
   }
 }

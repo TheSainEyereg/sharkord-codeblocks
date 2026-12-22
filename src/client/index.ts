@@ -1,4 +1,27 @@
-// Sharkord mounts this component while the plugin is active.
+import { createElement, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { CodeBlockContent } from "./code-block-content";
+import { type CodeBlockTarget, watchMessages } from "./watch-messages";
+
 export function Background() {
-  return null;
+	const [blocks, setBlocks] = useState<CodeBlockTarget[]>([]);
+
+	useEffect(() => {
+		let active = true;
+
+		const stop = watchMessages(document, (next) => {
+			queueMicrotask(() => {
+				if (active)
+					setBlocks(next);
+			});
+		});
+
+		return () => {
+			active = false;
+			stop?.();
+		};
+	}, []);
+
+	return blocks.map(({ id, element, source, language }) =>
+		createPortal(createElement(CodeBlockContent, { source, language }), element, id));
 }

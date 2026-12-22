@@ -2,22 +2,22 @@ import { expect, test } from "bun:test";
 import { onLoad } from "./index";
 
 test("loading the plugin enables its client bundle", () => {
-  let enabled = false;
-  const messages: string[] = [];
+	let enabled = false;
+	const messages: string[] = [];
 
-  onLoad({
-    ui: {
-      enable() {
-        enabled = true;
-      },
-    },
-    logger: {
-      log(message) {
-        messages.push(message);
-      },
-    },
-  });
+	onLoad({
+		ui: {
+			enable() {
+				enabled = true;
+			}
+		},
+		logger: {
+			log(message) {
+				messages.push(message);
+			}
+		}
+	});
 
-  expect(enabled).toBe(true);
-  expect(messages).toEqual(["Code Blocks plugin loaded"]);
+	expect(enabled).toBe(true);
+	expect(messages).toEqual(["Code Blocks plugin loaded"]);
 });
