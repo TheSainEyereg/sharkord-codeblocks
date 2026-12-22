@@ -121,6 +121,35 @@ test("keeps prose between two blocks in the same paragraph", () => {
 	window.close();
 });
 
+test("keeps Sharkord's message hover while the pointer is on a code block", () => {
+	const html = `<div data-message-id="1"><p>before</p><div class="msg-content"><p>${fence}ts<br>let value = 1;<br>${fence}</p></div></div>`;
+	const { window } = new JSDOM(html);
+	const stop = watchAndRender(window.document);
+	const message = window.document.querySelector("[data-message-id]")!;
+	const code = window.document.querySelector(".sharkord-fenced-code")!;
+	const before = message.querySelector("p")!;
+	let hovered = 0;
+	let left = 0;
+
+	message.addEventListener("mouseover", () => {
+		hovered += 1;
+	});
+	message.addEventListener("mouseout", () => {
+		left += 1;
+	});
+
+	code.dispatchEvent(new window.MouseEvent("mouseenter", { bubbles: false }));
+	expect(hovered).toBe(1);
+
+	before.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true, relatedTarget: code }));
+	expect(left).toBe(0);
+
+	code.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true, relatedTarget: window.document.body }));
+	expect(left).toBe(1);
+	stop?.();
+	window.close();
+});
+
 test("the React portal copies the original code and restores the message on unmount", async () => {
 	const source = "echo portal\n  echo again";
 	const html = `<div class="msg-content"><p>${fence}sh<br>${source}<br>${fence}</p></div>`;
