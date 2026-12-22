@@ -34,7 +34,7 @@ export function watchMessages(document: Document, showBlocks: (blocks: CodeBlock
 		const blocks: CodeBlockTarget[] = [];
 
 		const restore = renderMessage(message, owned, (source, language) => {
-			const element = document.createElement("pre");
+			const element = document.createElement("div");
 
 			element.className = "sharkord-fenced-code";
 			blocks.push({ id: nextId++, element, source, language });

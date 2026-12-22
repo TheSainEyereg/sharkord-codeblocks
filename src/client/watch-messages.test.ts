@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, jest, test } from "bun:test";
 import { JSDOM } from "jsdom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -34,12 +34,13 @@ test("formats old paragraphs and hard breaks and preserves nearby content", () =
 	const blocks = message.querySelectorAll(".sharkord-fenced-code");
 
 	expect(blocks.length).toBe(2);
-	expect(blocks[0].textContent).toBe("const value = \"<b>&\";\n\n  console.log(value);");
-	expect(blocks[1].textContent).toBe("echo 'https://example.test'");
+	expect(blocks[0].querySelector("pre")?.textContent).toBe("const value = \"<b>&\";\n\n  console.log(value);");
+	expect(blocks[1].querySelector("pre")?.textContent).toBe("echo 'https://example.test'");
 	expect(blocks[0].querySelector(".hljs-keyword")?.textContent).toBe("const");
 	expect(blocks[1].querySelector(".hljs-built_in")?.textContent).toBe("echo");
 	expect(blocks[0].querySelector("b")).toBeNull();
-	expect(message.querySelector("pre:not(.sharkord-fenced-code)")).toBe(native);
+	expect(message.querySelector(":scope > pre")).toBe(native);
+	expect(native?.querySelector("button")).toBeNull();
 	expect(message.querySelector("a")).toBe(before);
 	expect(blocks[1].nextElementSibling?.querySelector("a")?.getAttribute("href")).toBe("/after");
 
@@ -115,18 +116,33 @@ test("keeps prose between two blocks in the same paragraph", () => {
 	expect(visible.map((node) =>
 		node.textContent)).toEqual(["Before", "let value = 2;", "Between", "plain", "After"]);
 	expect(visible[2].querySelector("em")?.textContent).toBe("Between");
-	expect(visible[3].querySelector("span")).toBeNull();
+	expect(visible[3].querySelector("code span")).toBeNull();
 	stop?.();
 	window.close();
 });
 
-test("the React portal renders and restores the original message on unmount", async () => {
-	const html = `<div class="msg-content"><p>${fence}sh<br>echo portal<br>${fence}</p></div>`;
+test("the React portal copies the original code and restores the message on unmount", async () => {
+	const source = "echo portal\n  echo again";
+	const html = `<div class="msg-content"><p>${fence}sh<br>${source}<br>${fence}</p></div>`;
 	const { window } = new JSDOM(`<div id="plugin"></div>${html}`);
 	const { document } = window;
 	const previous = { window: globalThis.window, document: globalThis.document };
+	const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+	let copied: string | undefined;
+	let denyCopy = false;
 
 	Object.assign(globalThis, { window, document, IS_REACT_ACT_ENVIRONMENT: true });
+	Object.defineProperty(navigator, "clipboard", {
+		configurable: true,
+		value: {
+			writeText: async (text: string) => {
+				if (denyCopy)
+					throw new Error("Clipboard access denied");
+
+				copied = text;
+			}
+		}
+	});
 
 	const root = createRoot(document.querySelector("#plugin")!);
 
@@ -135,10 +151,44 @@ test("the React portal renders and restores the original message on unmount", as
 			root.render(createElement(Background)));
 		expect(document.querySelector("pre code .hljs-built_in")?.textContent).toBe("echo");
 		expect(document.querySelectorAll("pre").length).toBe(1);
+
+		const button = document.querySelector<HTMLButtonElement>("button[aria-label='Copy code']")!;
+
+		jest.useFakeTimers();
+
+		await act(async () =>
+			button.click());
+		expect(copied).toBe(source);
+		expect(button.querySelector(".lucide-check")).not.toBeNull();
+
+		await act(async () =>
+			button.click());
+		await act(async () => {
+			jest.advanceTimersByTime(999);
+		});
+		expect(button.querySelector(".lucide-check")).not.toBeNull();
+
+		await act(async () => {
+			jest.advanceTimersByTime(1);
+		});
+		expect(button.querySelector(".lucide-copy")).not.toBeNull();
+
+		denyCopy = true;
+		await act(async () =>
+			button.click());
+		expect(button.querySelector(".lucide-copy")).not.toBeNull();
 	} finally {
 		await act(async () =>
 			root.unmount());
 		expect(document.querySelector(".msg-content")?.outerHTML).toBe(html);
+
+		jest.useRealTimers();
+
+		if (clipboard)
+			Object.defineProperty(navigator, "clipboard", clipboard);
+		else
+			Reflect.deleteProperty(navigator, "clipboard");
+
 		Object.assign(globalThis, { ...previous, IS_REACT_ACT_ENVIRONMENT: undefined });
 		window.close();
 	}

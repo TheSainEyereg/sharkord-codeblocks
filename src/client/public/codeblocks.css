@@ -3,15 +3,50 @@
 }
 
 .msg-content > .sharkord-fenced-code {
-	display: block;
+	position: relative;
+	margin-block: .5rem;
+	background: #1e1f22;
+	color: #dbdee1;
+	border-radius: .375rem;
+}
+
+.sharkord-fenced-code > pre {
+	margin: 0;
+	padding: .75rem;
 	overflow-x: auto;
 	white-space: pre;
 	overflow-wrap: normal;
 	tab-size: 4;
-	background: #1e1f22;
-	color: #dbdee1;
-	padding: .75rem;
-	border-radius: .375rem;
+	background: transparent;
+	color: inherit;
+}
+
+.sharkord-fenced-code > button {
+	position: absolute;
+	top: .25rem;
+	right: .25rem;
+	display: grid;
+	place-items: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #b5bac1;
+	opacity: 0;
+	pointer-events: none;
+	cursor: pointer;
+}
+
+.sharkord-fenced-code:hover > button,
+.sharkord-fenced-code > button:focus-visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.sharkord-fenced-code > button:hover,
+.sharkord-fenced-code > button:focus-visible {
+	color: #fff;
 }
 
 .sharkord-fenced-code .hljs-keyword,
