@@ -9,7 +9,12 @@
     "verbatimModuleSyntax": true,
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "@/*": ["./.repos/sharkord/packages/ui/src/*"],
+      "@sharkord/shared": ["./scripts/sharkord-shared.ts"],
+      "react": ["./node_modules/@types/react"]
+    }
   },
   "include": ["scripts/**/*.ts", "src/**/*.ts", "src/**/*.tsx"]
 }

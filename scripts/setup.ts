@@ -36,18 +36,20 @@ for (const [name, commit] of repositories) {
 		throw new Error(`${directory} must be at ${commit}; found ${currentCommit}`);
 }
 
-await $`bun install --frozen-lockfile --ignore-scripts --filter '@sharkord/plugin-sdk' --filter '@sharkord/shared'`.cwd(".repos/sharkord");
+await $`bun install --frozen-lockfile --ignore-scripts --filter '@sharkord/plugin-sdk' --filter '@sharkord/shared' --filter '@sharkord/ui'`.cwd(".repos/sharkord");
 await $`bun install --frozen-lockfile`.cwd(".repos/plugin-builder");
 await $`bun install --frozen-lockfile`;
 
-const sdkLink = "node_modules/@sharkord/plugin-sdk";
-const sdkTarget = "../../.repos/sharkord/packages/plugin-sdk";
-
 await mkdir("node_modules/@sharkord", { recursive: true });
 
-if (!(await exists(sdkLink)))
-	await symlink(sdkTarget, sdkLink);
-else if (await readlink(sdkLink) !== sdkTarget)
-	throw new Error(`${sdkLink} already points to a different SDK`);
+for (const name of ["plugin-sdk", "ui"] as const) {
+	const link = `node_modules/@sharkord/${name}`;
+	const target = `../../.repos/sharkord/packages/${name}`;
+
+	if (!(await exists(link)))
+		await symlink(target, link);
+	else if (await readlink(link) !== target)
+		throw new Error(`${link} already points to a different package`);
+}
 
 console.log("Ready: bun run check && bun run build");

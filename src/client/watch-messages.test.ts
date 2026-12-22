@@ -4,8 +4,10 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CodeBlockContent } from "./code-block-content";
-import { Background } from "./index";
+import { Background, components } from "./index";
+import { githubUrl, UserSettings } from "./user-settings";
 import { watchMessages } from "./watch-messages";
+import { setWrapOff, wrapOffClass } from "./wrap";
 
 const fence = "```";
 
@@ -221,4 +223,21 @@ test("the React portal copies the original code and restores the message on unmo
 		Object.assign(globalThis, { ...previous, IS_REACT_ACT_ENVIRONMENT: undefined });
 		window.close();
 	}
+});
+
+test("wraps lines until the user setting turns wrapping off", () => {
+	const html = `<div class="msg-content"><p>${fence}ts<br>const value = 1;<br>${fence}</p></div>`;
+	const { window } = new JSDOM(html);
+	const stop = watchAndRender(window.document);
+
+	expect(components.user_settings).toEqual([UserSettings]);
+	expect(githubUrl).toBe("https://github.com/TheSainEyereg/sharkord-codeblocks");
+	expect(window.document.documentElement.classList.contains(wrapOffClass)).toBe(false);
+
+	setWrapOff(true, window.document.documentElement);
+	expect(window.document.documentElement.classList.contains(wrapOffClass)).toBe(true);
+
+	stop?.();
+	setWrapOff(false, window.document.documentElement);
+	window.close();
 });

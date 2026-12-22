@@ -1,5 +1,6 @@
 import styles from "./public/codeblocks.css" with { type: "text" };
 import { renderMessage } from "./render-message";
+import { wrapOff, wrapOffClass } from "./wrap";
 
 const selector = ".msg-content";
 const messageSelector = "[data-message-id]";
@@ -37,6 +38,7 @@ export function watchMessages(document: Document, showBlocks: (blocks: CodeBlock
 
 	style.textContent = styles;
 	document.head.append(style);
+	document.documentElement.classList.toggle(wrapOffClass, wrapOff());
 
 	function render(message: HTMLElement) {
 		rendered.get(message)?.restore();
@@ -146,5 +148,6 @@ export function watchMessages(document: Document, showBlocks: (blocks: CodeBlock
 			restore();
 
 		style.remove();
+		document.documentElement.classList.remove(wrapOffClass);
 	};
 }
