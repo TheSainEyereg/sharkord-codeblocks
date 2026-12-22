@@ -1,0 +1,8 @@
+{
+  "id": "sharkord-codeblocks",
+  "name": "Code Blocks",
+  "author": "TheSainEyereg",
+  "description": "Discord-style fenced code blocks in Sharkord chat.",
+  "sdkVersion": 3,
+  "version": "0.1.0"
+}
